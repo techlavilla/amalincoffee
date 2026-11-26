@@ -1,0 +1,931 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><title>Amalín Boutique</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Amalín Coffee Boutique: café de especialidad, libros, decoración y merch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400&display=swap">
+<style>
+/* Layout: retícula de filetes finos con celdas que comparten borde; inicio editorial + secciones de tienda con filtros, ficha de producto y bolsa lateral. 60% crema / 40% verde. */
+:root {
+  --crema: #FEF7F4;
+  --tile: #F7EDE7;
+  --verde: #135D39;
+  --verde-hondo: #0E4A2D;
+  --carbon: #1D1D1B;
+  --linea: rgba(29, 29, 27, .16);
+  --tenue: #6E6A66;
+  --sans: "Jost", "Glacial Indifference", "Futura", "Century Gothic", system-ui, sans-serif;
+  --acento: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--crema);
+  color: var(--carbon);
+  font-family: var(--sans);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+body.locked { overflow: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--crema); }
+a { color: inherit; }
+button { font-family: inherit; color: inherit; }
+.wrap {
+  max-width: 1200px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.frame { border-inline: 1px solid var(--linea); min-height: 100vh; display: flex; flex-direction: column; }
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 3px; }
+
+/* ---------- Encabezado ---------- */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--crema); border-bottom: 1px solid var(--linea); }
+.nav-in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 64px; padding-inline: 20px; }
+.nav-links { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; }
+.nav-links a, .bag-btn {
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase; text-decoration: none;
+  padding-block: 6px; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s;
+}
+.nav-links a:hover, .bag-btn:hover { color: var(--verde); }
+.nav-links a[aria-current="page"] { color: var(--verde); border-bottom-color: var(--verde); }
+.brand svg { display: block; width: 118px; height: auto; color: var(--verde); }
+.nav-r { display: flex; justify-content: flex-end; align-items: center; gap: 18px; }
+.res-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 999px; background: var(--verde); color: var(--crema);
+  text-decoration: none; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; transition: background .2s; }
+.res-btn:hover { background: var(--verde-hondo); }
+.reserve { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; padding: 34px 32px; background: var(--verde); color: var(--crema); border-bottom: 1px solid var(--linea); }
+.reserve .k { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; opacity: .8; margin: 0 0 10px; }
+.reserve h2 { margin: 0; font-weight: 400; font-size: clamp(26px, 3.6vw, 40px); text-transform: uppercase; line-height: 1.05; }
+.reserve h2 .it { font-size: 1.05em; }
+.reserve p.s { margin: 10px 0 0; font-size: 13px; opacity: .85; }
+.reserve .oval { color: var(--crema); min-width: 150px; height: 46px; }
+.reserve .oval:hover { background: var(--crema); color: var(--verde); border-color: var(--crema); }
+@media (max-width: 700px) { .reserve { grid-template-columns: 1fr; padding: 28px 20px; } .reserve .oval { justify-self: start; } .res-btn { height: 30px; padding: 0 12px; } .nav-r { gap: 12px; } }
+.bag-btn { background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.bag-count {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 999px; background: var(--verde); color: var(--crema); font-size: 10px; letter-spacing: 0;
+}
+.bag-count.bump { animation: bump .45s var(--ease); }
+@keyframes bump { 40% { transform: scale(1.35); } }
+
+/* Pestañas de sección (móvil) */
+.tabs { display: none; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--linea); }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a {
+  flex: 1 0 auto; text-align: center; padding: 12px 16px;
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase; text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.tabs a[aria-current="page"] { color: var(--verde); border-bottom-color: var(--verde); }
+
+/* ---------- Tipos y botones ---------- */
+.h-xl { font-weight: 400; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.04; letter-spacing: .01em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+.h-md { font-weight: 400; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: .02em; margin: 0; text-transform: uppercase; }
+.small { font-size: 13px; line-height: 1.6; max-width: 38ch; margin: 0; color: var(--tenue); }
+.it, em { font-family: var(--acento); font-style: italic; font-weight: 400; text-transform: none; }
+.eyebrow { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; margin: 0; }
+
+.oval {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 120px; height: 40px; padding: 0 22px;
+  border: 1px solid currentColor; border-radius: 50%; background: none; cursor: pointer;
+  font-size: 10px; letter-spacing: .22em; text-transform: uppercase; text-decoration: none;
+  transition: background .25s, color .25s, border-color .25s;
+}
+.oval:hover { background: var(--verde); color: var(--crema); border-color: var(--verde); }
+.pill-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 28px;
+  border: 0; border-radius: 999px; background: var(--verde); color: var(--crema); cursor: pointer; text-decoration: none;
+  font-size: 11px; letter-spacing: .26em; text-transform: uppercase; transition: background .2s, transform .15s;
+}
+.pill-btn:hover { background: var(--verde-hondo); }
+.pill-btn:active { transform: scale(.98); }
+.pill-btn.off { background: transparent; color: var(--tenue); border: 1px dashed var(--linea); pointer-events: none; }
+
+/* ---------- Vistas ---------- */
+main { flex: 1; }
+.view { animation: enter .45s var(--ease) both; }
+@keyframes enter { from { transform: translateY(10px); } to { transform: none; } }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--linea); }
+.split > * { min-width: 0; }
+.split > :first-child { border-right: 1px solid var(--linea); }
+.hero-copy { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 36px 32px 40px; min-height: 460px; }
+.hero-copy .oval { align-self: flex-end; margin-right: 12%; }
+.photo { position: relative; background: var(--verde); color: var(--crema); display: flex; align-items: center; justify-content: center; min-height: 460px; overflow: hidden; }
+.photo.carbon { background: var(--carbon); }
+.photo .stack { width: 62%; max-width: 380px; }
+.photo .stack svg { display: block; width: 100%; height: auto; }
+.ph { position: absolute; left: 14px; bottom: 12px; font-size: 9px; letter-spacing: .22em; text-transform: uppercase; opacity: .55; pointer-events: none; }
+
+.ticker { border-bottom: 1px solid var(--linea); overflow: hidden; white-space: nowrap; }
+.ticker-track { display: inline-flex; align-items: center; padding-block: 12px; }
+.tk { font-size: 14px; letter-spacing: .04em; padding-inline: 18px; }
+.tk em { font-size: 16px; }
+.tk-sep { width: 40px; height: 1px; background: var(--carbon); opacity: .5; }
+
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 26px 32px 22px; border-bottom: 1px solid var(--linea); }
+.section-head h2 { font-weight: 400; font-size: 12px; letter-spacing: .26em; text-transform: uppercase; margin: 0; }
+.section-head span { font-size: 12px; color: var(--tenue); }
+
+/* Mosaico de secciones (inicio) */
+.cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--linea); border-bottom: 1px solid var(--linea); }
+.cat {
+  background: var(--crema); display: flex; flex-direction: column; gap: 14px; padding: 18px 18px 22px;
+  text-decoration: none; min-width: 0;
+}
+.cat .tile { position: relative; aspect-ratio: 4 / 5; max-width: 100%; background: var(--tile); color: var(--verde); display: grid; place-items: center; overflow: hidden; }
+.cat .tile .art { transition: transform .6s var(--ease); }
+.cat:hover .tile .art { transform: scale(1.06) translateY(-4px); }
+.cat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cat-name { font-size: 15px; letter-spacing: .18em; text-transform: uppercase; }
+.cat-count { font-size: 11px; color: var(--tenue); letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.cat-go { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--verde); display: inline-flex; align-items: center; gap: 8px; }
+.cat-go::after { content: ""; width: 22px; height: 1px; background: currentColor; transition: width .3s var(--ease); }
+.cat:hover .cat-go::after { width: 40px; }
+
+/* Encabezado de sección */
+.sec-hero { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 20px; padding: 28px 32px 26px; border-bottom: 1px solid var(--linea); }
+.crumbs { display: flex; gap: 8px; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--tenue); margin-bottom: 18px; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--verde); }
+.sec-hero .small { margin-top: 12px; }
+.sec-count { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--tenue); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 14px 32px; border-bottom: 1px solid var(--linea); }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--linea); background: none; cursor: pointer;
+  font-size: 10px; letter-spacing: .2em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s;
+}
+.chip:hover { border-color: var(--verde); color: var(--verde); }
+.chip[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: var(--crema); }
+
+/* Grilla de productos */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--linea); border-bottom: 1px solid var(--linea); }
+.card { background: var(--crema); display: flex; flex-direction: column; text-align: left; gap: 6px; padding: 16px 16px 20px; min-width: 0; border: 0; cursor: pointer; animation: enter .45s var(--ease) both; }
+.card-art { position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 100%; background: var(--tile); color: var(--verde); display: grid; place-items: center; margin-bottom: 10px; overflow: hidden; }
+.card-art .ph { color: var(--carbon); }
+.card .art { transition: transform .6s var(--ease); }
+.card:hover .art { transform: scale(1.06); }
+.card-name { font-weight: 400; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+.detail { font-size: 12px; color: var(--tenue); margin: 0; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; }
+.price { font-size: 13px; font-variant-numeric: tabular-nums; }
+.price.pending { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); }
+.quick {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--verde); background: none; color: var(--verde);
+  display: grid; place-items: center; cursor: pointer; transition: background .2s, color .2s;
+}
+.quick:hover { background: var(--verde); color: var(--crema); }
+.quick svg { width: 14px; height: 14px; }
+.grid-fill { background: var(--crema); }
+
+.art { width: 58%; height: auto; }
+.art.big { width: 46%; }
+.bag-word { font-family: var(--acento); font-style: italic; font-size: 13px; fill: currentColor; stroke: none; letter-spacing: .06em; }
+
+/* Café (vista de producto único) */
+.cafe-art { position: relative; background: var(--tile); color: var(--verde); display: grid; place-items: center; min-height: 480px; }
+.cafe-art .ph { color: var(--carbon); }
+.cafe-buy { display: flex; flex-direction: column; gap: 22px; padding: 32px; justify-content: center; }
+
+/* Opciones y cantidad (ficha y café) */
+.opt-label { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--tenue); margin: 0 0 10px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt {
+  min-width: 52px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--linea); background: none; cursor: pointer;
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s;
+}
+.opt:hover { border-color: var(--verde); }
+.opt[aria-pressed="true"] { background: var(--verde); color: var(--crema); border-color: var(--verde); }
+.opts.shake { animation: shake .4s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.buy-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+.buy-row .pill-btn { flex: 1; min-width: 180px; }
+.qty { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--linea); border-radius: 999px; padding: 3px; }
+.qty button { width: 40px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 17px; cursor: pointer; }
+.qty button:hover { background: var(--tile); }
+.qty .q { min-width: 24px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.qty.sm button { width: 30px; height: 30px; font-size: 15px; }
+
+.shot { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .6s var(--ease); }
+.card:hover .shot, .cat:hover .shot { transform: scale(1.04); }
+.cafe-art .shot, .sheet-art .shot { position: absolute; inset: 0; }
+.shot-wrap { background: var(--tile); }
+.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.shot-wrap:hover .cover { transform: scale(1.03); }
+.line-art img { width: 100%; height: 100%; object-fit: cover; }
+.card-art, .cat .tile, .cafe-art, .sheet-art { overflow: hidden; }
+
+/* ---------- Ficha de producto ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(29, 29, 27, .34); z-index: 20; opacity: 0; transition: opacity .3s; }
+.scrim.on { opacity: 1; }
+.sheet {
+  position: fixed; z-index: 21; background: var(--crema);
+  left: 50%; top: 50%; width: min(920px, calc(100% - 48px)); max-height: calc(100% - 64px);
+  transform: translate(-50%, -46%); opacity: 0; visibility: hidden;
+  display: grid; grid-template-columns: 1fr 1fr; overflow: hidden;
+  transition: transform .35s var(--ease), opacity .3s, visibility 0s linear .35s;
+}
+.sheet.open { transform: translate(-50%, -50%); opacity: 1; visibility: visible; transition: transform .35s var(--ease), opacity .3s; }
+.sheet-art { position: relative; background: var(--tile); color: var(--verde); display: grid; place-items: center; min-height: 420px; }
+.sheet-art .ph { color: var(--carbon); }
+.sheet-info { display: flex; flex-direction: column; gap: 22px; padding: 30px 30px 28px; overflow-y: auto; min-width: 0; }
+.sheet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.sheet-info .h-md { font-size: clamp(22px, 2.4vw, 28px); }
+.x { flex: none; width: 38px; height: 38px; border: 1px solid var(--linea); border-radius: 50%; background: var(--crema); cursor: pointer; display: grid; place-items: center; }
+.x:hover { border-color: var(--carbon); }
+.x svg { width: 16px; height: 16px; }
+.sheet .price { font-size: 16px; }
+.grab { display: none; }
+
+/* ---------- Bolsa ---------- */
+.cart {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 22; width: min(420px, 100%);
+  background: var(--crema); border-left: 1px solid var(--linea); display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(22px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 22px) 22px;
+  transform: translateX(100%); visibility: hidden;
+  transition: transform .35s var(--ease), visibility 0s linear .35s;
+}
+.cart.open { transform: none; visibility: visible; transition: transform .35s var(--ease); }
+.cart-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--linea); }
+.cart-head h2 { font-weight: 400; font-size: 12px; letter-spacing: .26em; text-transform: uppercase; margin: 0; }
+.cart-list { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; }
+.line { display: grid; grid-template-columns: 56px 1fr auto; gap: 8px 14px; padding: 16px 0; border-bottom: 1px solid var(--linea); align-items: start; }
+.line-art { grid-row: span 2; width: 56px; height: 56px; background: var(--tile); color: var(--verde); display: grid; place-items: center; }
+.line-art .art { width: 70%; }
+.line-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.line-name { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.line-detail { font-size: 12px; color: var(--tenue); }
+.line-price { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+.line .qty { grid-column: 2; justify-self: start; }
+.cart-empty { flex: 1; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; padding: 28px 0; }
+.cart-empty p { font-size: 13px; color: var(--tenue); line-height: 1.6; margin: 0; }
+.cart-foot { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.cart-total { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.note { font-size: 11px; color: var(--tenue); margin: 0; }
+
+/* Aviso */
+.toast {
+  position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  transform: translate(-50%, 20px); opacity: 0; visibility: hidden;
+  display: flex; align-items: center; gap: 18px; padding: 10px 10px 10px 22px; border-radius: 999px;
+  background: var(--carbon); color: var(--crema); font-size: 12px; letter-spacing: .06em; white-space: nowrap;
+  transition: transform .3s var(--ease), opacity .3s, visibility 0s linear .3s;
+}
+.toast.on { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .3s var(--ease), opacity .3s; }
+.toast button { height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(254, 247, 244, .4); background: none; color: var(--crema); cursor: pointer; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+.toast button:hover { background: var(--crema); color: var(--carbon); }
+
+/* ---------- Pie ---------- */
+footer { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 32px; padding: 44px 32px 28px; }
+footer h4 { font-weight: 400; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 12px; }
+footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+footer li a { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; }
+footer li a:hover { color: var(--verde); }
+.contact { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.num { font-size: 13px; letter-spacing: .1em; font-variant-numeric: tabular-nums; user-select: all; }
+.legal { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--linea); padding-top: 18px; font-size: 11px; color: var(--tenue); letter-spacing: .08em; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+  .cats { grid-template-columns: repeat(2, 1fr); }
+  .cat .tile { aspect-ratio: 1 / 1; }
+  footer { grid-template-columns: 1fr 1fr; }
+  .contact { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .nav-in { grid-template-columns: auto 1fr; padding-inline: 14px; min-height: 58px; }
+  .nav-links { display: none; }
+  .brand svg { width: 100px; }
+  .tabs { display: flex; }
+  .split { grid-template-columns: 1fr; }
+  .split > :first-child { border-right: 0; border-bottom: 1px solid var(--linea); }
+  .split.rev > :first-child { order: 2; border-bottom: 0; }
+  .split.rev > :last-child { border-bottom: 1px solid var(--linea); }
+  .hero-copy { min-height: 0; padding: 28px 20px 32px; }
+  .hero-copy .oval { align-self: flex-start; margin-right: 0; }
+  .photo, .cafe-art { min-height: 300px; }
+  .section-head, .sec-hero, .cafe-buy { padding-inline: 20px; }
+  .chips { padding-inline: 20px; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .card { padding: 10px 10px 16px; }
+  .cat { padding: 12px 12px 16px; }
+  .cat-name { font-size: 13px; letter-spacing: .14em; }
+  .cat-row { flex-direction: column; gap: 2px; }
+  footer { padding-inline: 20px; }
+  .oval { min-width: 104px; padding: 0 16px; }
+
+  .sheet {
+    left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-height: 92%;
+    grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow-y: auto;
+    border-radius: 20px 20px 0 0; transform: translateY(100%); opacity: 1;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .sheet.open { transform: none; }
+  .sheet-art { min-height: 0; aspect-ratio: 4 / 3; max-width: 100%; }
+  .sheet-info { padding: 22px 20px 24px; overflow: visible; }
+  .grab { display: block; position: absolute; top: 10px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgba(29, 29, 27, .25); z-index: 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track { animation: slide 36s linear infinite; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="amalin-logo" viewBox="88 156 1266 426">
+<defs>
+<g>
+<g id="glyph-0-0">
+<path d="M 39.625 -11.796875 C 38.1875 -8.085938 35.84375 -5.117188 32.59375 -2.890625 C 29.300781 -0.585938 25.691406 0.5625 21.765625 0.5625 C 16.441406 0.5625 11.890625 -1.398438 8.109375 -5.328125 C 4.398438 -9.179688 2.546875 -13.8125 2.546875 -19.21875 C 2.546875 -21.894531 3.039062 -24.445312 4.03125 -26.875 C 5.007812 -29.25 6.367188 -31.34375 8.109375 -33.15625 C 11.890625 -37.09375 16.441406 -39.0625 21.765625 -39.0625 C 25.691406 -39.0625 29.28125 -37.945312 32.53125 -35.71875 C 35.78125 -33.445312 38.125 -30.476562 39.5625 -26.8125 L 35.203125 -26.8125 C 33.117188 -30.625 30.019531 -33.15625 25.90625 -34.40625 C 24.539062 -34.78125 22.972656 -34.96875 21.203125 -34.96875 C 19.421875 -34.96875 17.609375 -34.554688 15.765625 -33.734375 C 13.910156 -32.859375 12.300781 -31.703125 10.9375 -30.265625 C 7.988281 -27.203125 6.515625 -23.519531 6.515625 -19.21875 C 6.515625 -14.945312 7.988281 -11.28125 10.9375 -8.21875 C 13.925781 -5.082031 17.535156 -3.515625 21.765625 -3.515625 C 24.640625 -3.515625 27.285156 -4.269531 29.703125 -5.78125 C 32.085938 -7.289062 33.941406 -9.296875 35.265625 -11.796875 Z M 39.625 -11.796875 "/>
+</g>
+<g id="glyph-0-1">
+<path d="M 38.203125 -19.390625 C 38.203125 -23.734375 36.65625 -27.453125 33.5625 -30.546875 C 30.457031 -33.648438 26.710938 -35.203125 22.328125 -35.203125 C 17.984375 -35.203125 14.265625 -33.648438 11.171875 -30.546875 C 8.066406 -27.453125 6.515625 -23.734375 6.515625 -19.390625 C 6.515625 -15.003906 8.066406 -11.257812 11.171875 -8.15625 C 14.265625 -5.0625 17.984375 -3.515625 22.328125 -3.515625 C 26.710938 -3.515625 30.457031 -5.0625 33.5625 -8.15625 C 36.65625 -11.257812 38.203125 -15.003906 38.203125 -19.390625 Z M 42.171875 -19.390625 C 42.171875 -16.671875 41.660156 -14.097656 40.640625 -11.671875 C 39.585938 -9.253906 38.171875 -7.160156 36.390625 -5.390625 C 34.578125 -3.578125 32.460938 -2.160156 30.046875 -1.140625 C 27.628906 -0.078125 25.054688 0.453125 22.328125 0.453125 C 19.609375 0.453125 17.0625 -0.078125 14.6875 -1.140625 C 12.257812 -2.160156 10.160156 -3.578125 8.390625 -5.390625 C 6.578125 -7.160156 5.160156 -9.253906 4.140625 -11.671875 C 3.078125 -14.097656 2.546875 -16.671875 2.546875 -19.390625 C 2.546875 -22.109375 3.078125 -24.675781 4.140625 -27.09375 C 5.160156 -29.507812 6.578125 -31.609375 8.390625 -33.390625 C 10.160156 -35.160156 12.257812 -36.578125 14.6875 -37.640625 C 17.0625 -38.660156 19.609375 -39.171875 22.328125 -39.171875 C 25.054688 -39.171875 27.628906 -38.660156 30.046875 -37.640625 C 32.460938 -36.578125 34.578125 -35.160156 36.390625 -33.390625 C 38.171875 -31.609375 39.585938 -29.507812 40.640625 -27.09375 C 41.660156 -24.675781 42.171875 -22.109375 42.171875 -19.390625 Z M 42.171875 -19.390625 "/>
+</g>
+<g id="glyph-0-2">
+<path d="M 27.15625 -34.859375 L 8.21875 -34.859375 L 8.21875 -21.140625 L 26.59375 -21.140625 L 26.59375 -17.40625 L 8.21875 -17.40625 L 8.21875 0 L 4.25 0 L 4.25 -38.546875 L 27.15625 -38.546875 Z M 27.15625 -34.859375 "/>
+</g>
+<g id="glyph-0-3">
+<path d="M 27.15625 0 L 4.25 0 L 4.25 -38.546875 L 27.15625 -38.546875 L 27.15625 -34.859375 L 8.21875 -34.859375 L 8.21875 -21.140625 L 26.59375 -21.140625 L 26.59375 -17.40625 L 8.21875 -17.40625 L 8.21875 -3.6875 L 27.15625 -3.6875 Z M 27.15625 0 "/>
+</g>
+<g id="glyph-0-4">
+</g>
+<g id="glyph-0-5">
+<path d="M 29.421875 -10.765625 C 29.421875 -9.179688 29.0625 -7.671875 28.34375 -6.234375 C 27.625 -4.796875 26.660156 -3.625 25.453125 -2.71875 C 23.109375 -0.90625 19.972656 0 16.046875 0 L 4.25 0 L 4.25 -38.546875 L 14.6875 -38.546875 C 20.3125 -38.546875 23.972656 -36.804688 25.671875 -33.328125 C 26.285156 -32.085938 26.59375 -30.820312 26.59375 -29.53125 C 26.59375 -28.25 26.492188 -27.25 26.296875 -26.53125 C 26.078125 -25.769531 25.773438 -25.050781 25.390625 -24.375 C 24.523438 -22.90625 23.410156 -21.867188 22.046875 -21.265625 C 24.316406 -20.648438 26.113281 -19.4375 27.4375 -17.625 C 28.757812 -15.78125 29.421875 -13.492188 29.421875 -10.765625 Z M 22.625 -28.90625 C 22.625 -32.800781 19.976562 -34.75 14.6875 -34.75 L 8.21875 -34.75 L 8.21875 -22.734375 L 15.8125 -22.734375 C 17.851562 -22.734375 19.5 -23.242188 20.75 -24.265625 C 22 -25.285156 22.625 -26.832031 22.625 -28.90625 Z M 25.453125 -11.5 C 25.453125 -12.632812 25.242188 -13.640625 24.828125 -14.515625 C 24.378906 -15.378906 23.8125 -16.132812 23.125 -16.78125 C 21.613281 -18.101562 19.835938 -18.765625 17.796875 -18.765625 L 8.21875 -18.765625 L 8.21875 -3.796875 L 17.171875 -3.796875 C 19.585938 -3.796875 21.570312 -4.492188 23.125 -5.890625 C 24.675781 -7.328125 25.453125 -9.195312 25.453125 -11.5 Z M 25.453125 -11.5 "/>
+</g>
+<g id="glyph-0-6">
+<path d="M 32.140625 -12.75 C 32.140625 -8.59375 30.78125 -5.304688 28.0625 -2.890625 C 25.488281 -0.617188 22.066406 0.515625 17.796875 0.515625 C 13.492188 0.515625 10.054688 -0.617188 7.484375 -2.890625 C 4.765625 -5.304688 3.40625 -8.59375 3.40625 -12.75 L 3.40625 -38.546875 L 7.375 -38.546875 L 7.375 -12.1875 C 7.375 -9.28125 8.429688 -7.050781 10.546875 -5.5 C 12.359375 -4.132812 14.773438 -3.453125 17.796875 -3.453125 C 22.523438 -3.453125 25.703125 -5.039062 27.328125 -8.21875 C 27.890625 -9.3125 28.171875 -10.632812 28.171875 -12.1875 L 28.171875 -38.546875 L 32.140625 -38.546875 Z M 32.140625 -12.75 "/>
+</g>
+<g id="glyph-0-7">
+<path d="M 1.140625 -34.96875 L 1.140625 -38.65625 L 23.8125 -38.65625 L 23.8125 -34.96875 L 14.453125 -34.96875 L 14.453125 -0.109375 L 10.484375 -0.109375 L 10.484375 -34.96875 Z M 1.140625 -34.96875 "/>
+</g>
+<g id="glyph-0-8">
+<path d="M 8.21875 0 L 4.25 0 L 4.25 -38.546875 L 8.21875 -38.546875 Z M 8.21875 0 "/>
+</g>
+<g id="glyph-0-9">
+<path d="M 42.171875 -19.21875 C 42.171875 -16.5 41.660156 -13.945312 40.640625 -11.5625 C 39.585938 -9.144531 38.171875 -7.046875 36.390625 -5.265625 C 35.222656 -4.097656 33.921875 -3.097656 32.484375 -2.265625 C 34.066406 -2.609375 35.554688 -2.929688 36.953125 -3.234375 L 42.75 -3.234375 L 42.75 0 L 27.09375 0 C 25.539062 0.375 23.953125 0.5625 22.328125 0.5625 C 19.609375 0.5625 17.0625 0.0351562 14.6875 -1.015625 C 12.257812 -2.035156 10.160156 -3.453125 8.390625 -5.265625 C 6.578125 -7.046875 5.160156 -9.144531 4.140625 -11.5625 C 3.078125 -13.945312 2.546875 -16.5 2.546875 -19.21875 C 2.546875 -21.9375 3.078125 -24.503906 4.140625 -26.921875 C 5.160156 -29.335938 6.578125 -31.457031 8.390625 -33.28125 C 10.160156 -35.050781 12.257812 -36.46875 14.6875 -37.53125 C 17.0625 -38.550781 19.609375 -39.0625 22.328125 -39.0625 C 25.054688 -39.0625 27.628906 -38.550781 30.046875 -37.53125 C 32.460938 -36.46875 34.578125 -35.050781 36.390625 -33.28125 C 38.171875 -31.457031 39.585938 -29.335938 40.640625 -26.921875 C 41.660156 -24.503906 42.171875 -21.9375 42.171875 -19.21875 Z M 38.203125 -19.21875 C 38.203125 -23.601562 36.65625 -27.34375 33.5625 -30.4375 C 30.457031 -33.539062 26.710938 -35.09375 22.328125 -35.09375 C 17.984375 -35.09375 14.265625 -33.539062 11.171875 -30.4375 C 8.066406 -27.34375 6.515625 -23.601562 6.515625 -19.21875 C 6.515625 -14.875 8.066406 -11.148438 11.171875 -8.046875 C 14.265625 -4.953125 17.984375 -3.40625 22.328125 -3.40625 C 26.710938 -3.40625 30.457031 -4.953125 33.5625 -8.046875 C 36.65625 -11.148438 38.203125 -14.875 38.203125 -19.21875 Z M 38.203125 -19.21875 "/>
+</g>
+<g id="glyph-1-0">
+<path d="M 51.234375 5.890625 C 39.191406 5.890625 29.789062 2.207031 23.03125 -5.15625 C 16.28125 -12.53125 12.90625 -21.5 12.90625 -32.0625 C 12.90625 -38.695312 14.378906 -45.703125 17.328125 -53.078125 L 92.15625 -225.21875 C 88.957031 -231.851562 85.390625 -237.9375 81.453125 -243.46875 C 77.523438 -249 72.367188 -253.851562 65.984375 -258.03125 L 116.84375 -258.03125 L 189.46875 -60.078125 C 195.113281 -44.597656 200.578125 -32.25 205.859375 -23.03125 C 211.148438 -13.820312 218.21875 -6.144531 227.0625 0 L 160.71875 0 C 164.40625 -4.914062 166.25 -10.566406 166.25 -16.953125 C 166.25 -21.128906 165.507812 -25.984375 164.03125 -31.515625 C 162.550781 -37.046875 159.847656 -44.972656 155.921875 -55.296875 C 151.742188 -66.597656 143.878906 -72.25 132.328125 -72.25 C 124.222656 -72.25 117.710938 -68.992188 112.796875 -62.484375 C 107.878906 -55.972656 102.226562 -46.203125 95.84375 -33.171875 C 89.695312 -20.390625 83.613281 -10.679688 77.59375 -4.046875 C 71.570312 2.578125 62.785156 5.890625 51.234375 5.890625 Z M 28.75 -57.5 C 28.75 -49.144531 30.648438 -42.382812 34.453125 -37.21875 C 38.265625 -32.0625 43 -28.378906 48.65625 -26.171875 C 54.3125 -23.960938 59.59375 -22.859375 64.5 -22.859375 C 70.894531 -22.859375 76.976562 -24.695312 82.75 -28.375 C 88.53125 -32.0625 93.628906 -37.960938 98.046875 -46.078125 C 104.191406 -57.867188 109.660156 -65.789062 114.453125 -69.84375 C 119.242188 -73.90625 125.445312 -75.9375 133.0625 -75.9375 C 136.75 -75.9375 140.066406 -75.378906 143.015625 -74.265625 C 145.960938 -73.160156 148.546875 -71.628906 150.765625 -69.671875 L 94.359375 -220.421875 L 36.859375 -88.09375 C 34.398438 -82.6875 32.429688 -77.398438 30.953125 -72.234375 C 29.484375 -67.078125 28.75 -62.164062 28.75 -57.5 Z M 28.75 -57.5 "/>
+</g>
+<g id="glyph-1-1">
+<path d="M 72.25 -197.9375 C 70.769531 -202.113281 69.351562 -205.984375 68 -209.546875 C 66.65625 -213.117188 65.242188 -216.5 63.765625 -219.6875 L 35.015625 -57.5 C 33.546875 -49.394531 32.8125 -42.144531 32.8125 -35.75 C 32.8125 -29.363281 33.609375 -23.222656 35.203125 -17.328125 C 36.796875 -11.429688 39.066406 -5.65625 42.015625 0 L 3.6875 0 C 10.5625 -7.613281 16.269531 -15.84375 20.8125 -24.6875 C 25.363281 -33.539062 28.5 -43.25 30.21875 -53.8125 L 60.828125 -226.6875 C 57.378906 -233.820312 53.628906 -239.96875 49.578125 -245.125 C 45.523438 -250.28125 40.671875 -254.210938 35.015625 -256.921875 L 35.015625 -258.03125 L 101 -258.03125 C 97.3125 -253.351562 95.46875 -247.703125 95.46875 -241.078125 C 95.46875 -237.140625 96.082031 -232.710938 97.3125 -227.796875 C 98.539062 -222.878906 100.257812 -217.351562 102.46875 -211.21875 L 166.984375 -33.90625 L 244.390625 -258.03125 L 281.984375 -258.03125 C 274.859375 -251.144531 271.296875 -241.804688 271.296875 -230.015625 C 271.296875 -227.304688 271.414062 -224.351562 271.65625 -221.15625 C 271.90625 -217.96875 272.398438 -214.65625 273.140625 -211.21875 L 299.3125 -60.078125 C 302.007812 -44.359375 305.015625 -31.703125 308.328125 -22.109375 C 311.648438 -12.523438 317.125 -5.523438 324.75 -1.109375 L 324.75 0 L 258.390625 0 C 262.078125 -3.6875 264.84375 -7.800781 266.6875 -12.34375 C 268.53125 -16.894531 269.453125 -22.242188 269.453125 -28.390625 C 269.453125 -33.796875 268.710938 -39.9375 267.234375 -46.8125 L 236.28125 -223.375 L 169.1875 -28.015625 L 179.515625 0 L 144.5 0 Z M 72.25 -197.9375 "/>
+</g>
+<g id="glyph-1-2">
+<path d="M 9.21875 0 C 16.09375 -10.320312 20.390625 -20.890625 22.109375 -31.703125 C 23.835938 -42.515625 24.703125 -55.660156 24.703125 -71.140625 L 24.703125 -197.9375 C 24.703125 -213.425781 23.835938 -225.773438 22.109375 -234.984375 C 20.390625 -244.203125 16.09375 -251.882812 9.21875 -258.03125 L 72.25 -258.03125 C 65.363281 -251.882812 61.0625 -244.203125 59.34375 -234.984375 C 57.625 -225.773438 56.765625 -213.425781 56.765625 -197.9375 L 56.765625 -3.6875 C 78.640625 -4.175781 96.765625 -6.015625 111.140625 -9.203125 C 125.515625 -12.398438 137.1875 -16.519531 146.15625 -21.5625 C 155.125 -26.601562 162.003906 -32.070312 166.796875 -37.96875 C 171.585938 -43.863281 175.210938 -49.757812 177.671875 -55.65625 L 178.78125 -55.65625 L 178.78125 0 Z M 9.21875 0 "/>
+</g>
+<g id="glyph-1-3">
+<path d="M 14.75 0 C 21.625 -10.320312 25.921875 -20.890625 27.640625 -31.703125 C 29.359375 -42.515625 30.21875 -55.660156 30.21875 -71.140625 L 30.21875 -186.890625 C 30.21875 -202.367188 29.359375 -215.515625 27.640625 -226.328125 C 25.921875 -237.140625 21.625 -247.707031 14.75 -258.03125 L 77.78125 -258.03125 C 71.144531 -248.195312 66.90625 -237.875 65.0625 -227.0625 C 63.21875 -216.25 62.296875 -202.859375 62.296875 -186.890625 L 62.296875 -71.140625 C 62.296875 -55.660156 63.15625 -42.515625 64.875 -31.703125 C 66.59375 -20.890625 70.894531 -10.320312 77.78125 0 Z M 14.75 0 "/>
+</g>
+<g id="glyph-1-4">
+<path d="M 186.140625 5.890625 L 31.703125 -217.484375 L 31.703125 -72.25 C 31.703125 -56.769531 32.929688 -43.375 35.390625 -32.0625 C 37.847656 -20.757812 42.394531 -10.070312 49.03125 0 L 10.6875 0 C 17.570312 -10.320312 22.179688 -21.070312 24.515625 -32.25 C 26.847656 -43.4375 28.015625 -56.769531 28.015625 -72.25 L 28.015625 -223.015625 L 3.6875 -258.03125 L 43.125 -258.03125 L 184.3125 -53.8125 L 184.671875 -186.140625 C 184.671875 -201.628906 183.503906 -214.898438 181.171875 -225.953125 C 178.835938 -237.015625 174.226562 -247.707031 167.34375 -258.03125 L 205.6875 -258.03125 C 199.050781 -247.945312 194.503906 -237.316406 192.046875 -226.140625 C 189.585938 -214.960938 188.359375 -201.628906 188.359375 -186.140625 L 187.984375 5.890625 Z M 186.140625 5.890625 "/>
+</g>
+<g id="glyph-2-0">
+<path d="M -16.125 82.578125 L -41.390625 123.75 L -48.5 122.71875 L -32.390625 80.25 Z M -16.125 82.578125 "/>
+</g>
+</g>
+<clipPath id="clip-0">
+<rect x="0" y="0" width="739" height="69"/>
+</clipPath>
+<g id="source-5">
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-0" x="1.824838" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-1" x="60.145585" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-2" x="121.86662" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-2" x="167.152927" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-3" x="212.439235" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-3" x="260.84248" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-4" x="309.245711" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-5" x="341.554229" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-1" x="389.107391" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-6" x="450.828411" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-7" x="503.368686" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-8" x="545.311383" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-9" x="574.78633" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-6" x="636.224045" y="53.36766"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-0-3" x="688.764259" y="53.36766"/>
+</g>
+</g>
+<clipPath id="clip-1">
+<rect x="0" y="0" width="1285" height="370"/>
+</clipPath>
+<g id="source-8">
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-1-0" x="1.000002" y="289.824205"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-1-1" x="224.377893" y="289.824205"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-1-0" x="552.809668" y="289.824205"/>
+<use xlink:href="#glyph-1-2" x="783.559733" y="289.824205"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-1-3" x="971.55098" y="289.824205"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-1-4" x="1064.072171" y="289.824205"/>
+</g>
+</g>
+<clipPath id="clip-2">
+<rect x="0" y="0" width="65" height="209"/>
+</clipPath>
+<g id="source-11">
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#glyph-2-0" x="57.786185" y="48.447825"/>
+</g>
+</g>
+</defs>
+<rect x="-144" y="-80.999999" width="1728" height="971.999992" fill="none" fill-opacity="1"/>
+<rect x="-144" y="-80.999999" width="1728" height="971.999992" fill="none" fill-opacity="1"/>
+<use xlink:href="#source-5" transform="matrix(1, 0, 0, 1, 359, 524)"/>
+<use xlink:href="#source-8" transform="matrix(1, 0, 0, 1, 80, 188)"/>
+<use xlink:href="#source-11" transform="matrix(1, 0, 0, 1, 1081, 32)"/>
+</symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="art-bag" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M70 52h60l8 120H62z"/><path d="M70 52l6-14h48l6 14"/><path d="M76 38v-6h48v6"/><path d="M78 96h44M86 106h28" stroke-width="1"/><text x="100" y="128" text-anchor="middle" class="bag-word">AMALÍN</text></g></symbol><symbol id="art-book" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M52 150V62l48-10 48 10v88l-48-10z"/><path d="M100 52v88"/><path d="M60 72l32-6M60 84l32-6M108 66l32 6M108 78l32 6" stroke-width="1"/></g></symbol><symbol id="art-books" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="56" y="128" width="88" height="18"/><rect x="62" y="110" width="76" height="18"/><rect x="52" y="92" width="96" height="18"/><path d="M70 92v18M118 110v18M82 128v18" stroke-width="1"/><path d="M84 92c0-18 32-18 32 0"/></g></symbol><symbol id="art-candle" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="74" y="80" width="52" height="72" rx="3"/><path d="M74 92h52" stroke-width="1"/><path d="M100 80v-10"/><path d="M100 44c8 10 8 18 0 24-8-6-8-14 0-24z"/></g></symbol><symbol id="art-plate" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="100" cy="112" rx="64" ry="22"/><ellipse cx="100" cy="112" rx="42" ry="13" stroke-width="1"/><path d="M36 112v6c0 12 28 22 64 22s64-10 64-22v-6"/></g></symbol><symbol id="art-cup" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M62 76h64v38c0 20-14 32-32 32s-32-12-32-32z"/><path d="M126 86c18 0 20 26 0 26"/><ellipse cx="94" cy="158" rx="48" ry="8" stroke-width="1"/></g></symbol><symbol id="art-vase" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M86 46h28v12c0 8 22 22 22 52 0 26-14 44-36 44s-36-18-36-44c0-30 22-44 22-52z"/><path d="M80 112c12 6 28 6 40 0" stroke-width="1"/></g></symbol><symbol id="art-tee" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M76 52l-30 18 12 24 14-6v68h56V88l14 6 12-24-30-18c-4 10-12 14-24 14s-20-4-24-14z"/></g></symbol><symbol id="art-cap" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M54 120c0-34 20-56 46-56s46 22 46 56z"/><path d="M146 120c14 0 22 6 22 12H54"/><path d="M100 64v56" stroke-width="1"/><circle cx="100" cy="64" r="3"/></g></symbol><symbol id="art-tote" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M58 84h84l-6 76H64z"/><path d="M80 84c0-36 40-36 40 0"/><path d="M78 118h44" stroke-width="1"/></g></symbol></svg>
+
+<div class="wrap">
+<div class="frame">
+
+<header class="nav">
+  <div class="nav-in">
+    <ul class="nav-links" id="nav-links"></ul>
+    <a class="brand" href="#inicio" aria-label="Amalín Coffee Boutique, inicio"><svg viewBox="0 0 1266 426"><use href="#amalin-logo"/></svg></a>
+    <div class="nav-r">
+      <a class="res-btn" href="https://amalincoffee.com/reservas/">Reserva</a>
+      <button class="bag-btn" type="button" id="open-cart" aria-controls="cart">Bolsa <span class="bag-count" id="bag-count">0</span></button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+</header>
+
+<main id="view" aria-live="polite"></main>
+
+<footer>
+  <div>
+    <h4>Boutique</h4>
+    <ul id="foot-links"></ul>
+  </div>
+  <div>
+    <h4>Amalín</h4>
+    <ul>
+      <li><a href="https://www.instagram.com/amalincoffeeboutique/" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://wa.me/573142789340" target="_blank" rel="noopener">WhatsApp</a></li>
+    </ul>
+  </div>
+  <div class="contact">
+    <h4>Contacto</h4>
+    <span class="num">+57 314 278 9340</span>
+    <a class="oval" href="https://wa.me/573142789340" target="_blank" rel="noopener">Escríbenos</a>
+  </div>
+  <div class="legal"><span>© 2026 Amalín Coffee Boutique</span><span>Café de especialidad</span></div>
+</footer>
+
+</div>
+</div>
+
+<!-- Ficha de producto -->
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name" aria-hidden="true">
+  <span class="grab" aria-hidden="true"></span>
+  <div class="sheet-art" id="sheet-art"></div>
+  <div class="sheet-info">
+    <div class="sheet-top">
+      <div>
+        <p class="eyebrow" id="sheet-sec" style="color: var(--verde); margin-bottom: 10px;"></p>
+        <h2 class="h-md" id="sheet-name"></h2>
+      </div>
+      <button class="x" type="button" id="close-sheet" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="small" id="sheet-detail"></p>
+    <div id="sheet-price"></div>
+    <div id="sheet-opts"></div>
+    <div class="buy-row">
+      <div class="qty" id="sheet-qty"><button type="button" data-d="-1" aria-label="Quitar uno">−</button><span class="q">1</span><button type="button" data-d="1" aria-label="Agregar uno">+</button></div>
+      <button class="pill-btn" type="button" id="sheet-add">Agregar a la bolsa</button>
+    </div>
+    <p class="note">Pago seguro en línea. Envío o recogida en Amalín.</p>
+  </div>
+</div>
+
+<!-- Bolsa -->
+<aside class="cart" id="cart" aria-label="Tu bolsa" aria-hidden="true">
+  <div class="cart-head">
+    <h2>Tu bolsa</h2>
+    <button class="x" type="button" id="close-cart" aria-label="Cerrar bolsa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <ul class="cart-list" id="cart-list"></ul>
+  <div class="cart-empty" id="cart-empty">
+    <p>Tu bolsa está vacía. Recorre la boutique y agrega lo que te quieras llevar.</p>
+    <a class="oval" href="#inicio" id="empty-go">Ver la boutique</a>
+  </div>
+  <div class="cart-foot" id="cart-foot">
+    <div class="cart-total"><span>Total</span><span id="cart-total">$0</span></div>
+    <p class="note">Envío y método de pago se eligen en el siguiente paso.</p>
+    <a class="pill-btn" id="checkout" target="_blank" rel="noopener">Ir a pagar</a>
+    <p class="note" id="checkout-note" hidden>El pago en línea se activa muy pronto.</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status"><span id="toast-msg">Agregado a tu bolsa</span><button type="button" id="toast-go">Ver bolsa</button></div>
+
+<script>
+/* ================= CONFIGURACIÓN DE LA TIENDA =================
+   SHOPIFY_DOMAIN: dominio de la tienda Shopify (ej. "tienda.amalincoffee.com"). Vacío = pago aún no activo.
+   price: precio en COP (número) o null = "Precio por confirmar".
+   variants: id de variante de Shopify para cada opción ("" mientras no exista). */
+const SHOPIFY_DOMAIN = "";
+
+const SECCIONES = [
+  { id: "cafe", name: "Café", img: "img/cafe-colombia-sq.webp", intro: "Café de especialidad colombiano, en bolsa de 500 g o en lata de cold brew." },
+  { id: "libros", name: "Libros", art: "book", intro: "Los títulos que tenemos disponibles en la boutique.", subs: ["Taschen", "Decoración"] },
+  { id: "decoracion", name: "Decoración", img: "img/taza.webp", intro: "Cerámica, velas y libros para la casa.", subs: ["Platos y tazas", "Cerámica decorativa", "Velas", "Libros"] },
+  { id: "merch", name: "Merch", img: "img/camiseta.webp", intro: "Amalín para llevar puesto.", subs: ["Gorras", "Camisetas", "Tote bags"] }
+];
+
+const PRODUCTOS = [
+  { id: "cafe-colombia", name: "Colombia · Small batch", detail: "Café 100% especial colombiano. Dulce, cítrico, frutal. Acidez cítrica, cuerpo cremoso.", tag: "Bolsa 500 g",
+    img: "img/cafe-colombia.webp", thumb: "img/cafe-colombia-sq.webp", price: null,
+    in: [["cafe"]], option: "Presentación", variants: { "Grano": "", "Molido": "" } },
+  { id: "cold-brew", name: "Cold Brew Amalín", detail: "Café de especialidad extraído en frío, listo para tomar.", tag: "Lata",
+    img: "img/cold-brew.webp", price: null, in: [["cafe"]], variants: { "": "" } },
+
+  { id: "taschen-1", name: "Libro Taschen", detail: "Título por confirmar", art: "book", price: null, in: [["libros", "Taschen"]], variants: { "": "" } },
+  { id: "taschen-2", name: "Libro Taschen", detail: "Título por confirmar", art: "book", price: null, in: [["libros", "Taschen"]], variants: { "": "" } },
+  { id: "deco-libro-1", name: "Libro de decoración", detail: "Título por confirmar", art: "books", price: null, in: [["libros", "Decoración"], ["decoracion", "Libros"]], variants: { "": "" } },
+  { id: "deco-libro-2", name: "Libro de decoración", detail: "Título por confirmar", art: "books", price: null, in: [["libros", "Decoración"], ["decoracion", "Libros"]], variants: { "": "" } },
+
+  { id: "platos", name: "Platos de cerámica", detail: "Cerámica artesanal de borde orgánico", img: "img/platos.webp", price: null, in: [["decoracion", "Platos y tazas"]], variants: { "": "" } },
+  { id: "taza", name: "Taza Amalín", detail: "Cerámica esmaltada en verde Amalín", img: "img/taza.webp", price: null, in: [["decoracion", "Platos y tazas"]], variants: { "": "" } },
+  { id: "ceramica-deco", name: "Pieza de cerámica", detail: "Cerámica decorativa", img: "img/ceramica.webp", price: null, in: [["decoracion", "Cerámica decorativa"]], variants: { "": "" } },
+  { id: "vela", name: "Vela Amalín", detail: "Vela aromática para la casa", img: "img/vela.webp", price: null, in: [["decoracion", "Velas"]], variants: { "": "" } },
+
+  { id: "gorra", name: "Gorra Amalín", detail: "Verde Amalín, logo bordado en crema", img: "img/gorra.webp", price: null, in: [["merch", "Gorras"]], variants: { "": "" } },
+  { id: "camiseta", name: "Camiseta Amalín", detail: "Crema, logo en verde adelante y atrás", img: "img/camiseta.webp", price: null, in: [["merch", "Camisetas"]], option: "Talla", variants: { "S": "", "M": "", "L": "", "XL": "" } },
+  { id: "tote", name: "Tote bag Amalín", detail: "Lona natural, logo en verde", img: "img/tote.webp", price: null, in: [["merch", "Tote bags"]], variants: { "": "" } }
+];
+/* ============================================================== */
+
+(function () {
+  const $ = id => document.getElementById(id);
+  const P = Object.fromEntries(PRODUCTOS.map(p => [p.id, p]));
+  const S = Object.fromEntries(SECCIONES.map(s => [s.id, s]));
+  const fmt = n => "$" + Math.round(n).toLocaleString("es-CO");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const art = (k, cls) => `<svg class="art ${cls || ""}" viewBox="0 0 200 200" aria-hidden="true"><use href="#art-${k}"/></svg>`;
+  const visual = (o, big, square) => {
+    const src = square && o.thumb ? o.thumb : o.img;
+    return src ? `<img class="shot" src="${src}" alt="${esc(o.name)}" loading="lazy">` : art(o.art, big ? "big" : "") + `<span class="ph">Foto pendiente</span>`;
+  };
+  const priceHTML = p => p.price ? `<span class="price">${fmt(p.price)}</span>` : `<span class="price pending">Precio por confirmar</span>`;
+  const hasOptions = p => Object.keys(p.variants).some(v => v !== "");
+  const inSec = (p, sec, sub) => p.in.some(([s, u]) => s === sec && (!sub || u === sub));
+  const count = sec => PRODUCTOS.filter(p => inSec(p, sec)).length;
+  const plus = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 5v14M5 12h14"/></svg>`;
+
+  /* ---------- Navegación ---------- */
+  $("nav-links").innerHTML = SECCIONES.map(s => `<li><a href="#${s.id}" data-sec="${s.id}">${s.name}</a></li>`).join("");
+  $("tabs").innerHTML = `<a href="#inicio" data-sec="inicio">Inicio</a>` + SECCIONES.map(s => `<a href="#${s.id}" data-sec="${s.id}">${s.name}</a>`).join("");
+  $("foot-links").innerHTML = SECCIONES.map(s => `<li><a href="#${s.id}">${s.name}</a></li>`).join("");
+
+  function markNav(cur) {
+    document.querySelectorAll("[data-sec]").forEach(a => {
+      if (a.dataset.sec === cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    const t = document.querySelector(`.tabs [data-sec="${cur}"]`);
+    if (t) t.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+
+  /* ---------- Vistas ---------- */
+  const ticker = ["Café de especialidad", "<em>Libros</em>", "Decoración", "<em>Cerámica</em>", "Velas", "<em>Merch</em>"]
+    .map(w => `<span class="tk">${w}</span><span class="tk-sep" aria-hidden="true"></span>`).join("");
+
+  function viewHome() {
+    return `<div class="view">
+      <section class="split">
+        <div class="hero-copy">
+          <p class="small">Café de especialidad, libros y objetos para la casa. Todo lo que ves en Amalín también se puede llevar.</p>
+          <a class="oval" href="#boutique-tiles" data-scroll>Ver la boutique</a>
+          <h1 class="h-xl">Más que un café,<br>una boutique<br>para <span class="it">quedarse</span></h1>
+        </div>
+        <div class="photo">
+          <div class="stack"><svg viewBox="0 0 1266 426" role="img" aria-label="Amalín Coffee Boutique"><use href="#amalin-logo"/></svg></div>
+          <span class="ph">Foto principal pendiente</span>
+        </div>
+      </section>
+      <div class="ticker" aria-hidden="true"><div class="ticker-track">${ticker.repeat(4)}</div></div>
+      <section class="reserve">
+        <div><p class="k">Ven a Amalín</p><h2>Reserva en<br>nuestro <span class="it">café</span></h2><p class="s">Interior o exterior, para 1 a 10 personas.</p></div>
+        <a class="oval" href="https://amalincoffee.com/reservas/">Reserva</a>
+      </section>
+      <div class="section-head" id="boutique-tiles"><h2>La boutique</h2><span>Entra a cada sección</span></div>
+      <section class="cats">
+        ${SECCIONES.map(s => `<a class="cat" href="#${s.id}">
+          <div class="tile">${visual(s)}</div>
+          <div class="cat-row"><span class="cat-name">${s.name}</span><span class="cat-count">${count(s.id)} ${count(s.id) === 1 ? "producto" : "productos"}</span></div>
+          <span class="cat-go">Entrar</span>
+        </a>`).join("")}
+      </section>
+      <section class="split rev">
+        <div class="hero-copy">
+          <p class="small">Arma tu bolsa, paga en línea de forma segura y elige si lo recoges en Amalín o te lo enviamos.</p>
+          <a class="oval" href="#cafe">Ver el café</a>
+          <h2 class="h-xl">Compra hoy,<br>llévatelo <span class="it">a casa</span></h2>
+        </div>
+        <a class="photo shot-wrap" href="#cafe" aria-label="Ver el cold brew"><img class="cover" src="img/cold-brew.webp" alt="Latas de Cold Brew Amalín"></a>
+      </section>
+    </div>`;
+  }
+
+  function crumbs(sec) {
+    return `<div class="crumbs"><a href="#inicio">Boutique</a><span aria-hidden="true">/</span><span>${sec.name}</span></div>`;
+  }
+
+  function buyBlock(p, rev) {
+    return `<section class="split${rev ? " rev" : ""}">
+        <div class="cafe-art">${visual(p, true)}</div>
+        <div class="cafe-buy" data-pid="${p.id}">
+          <div><p class="eyebrow" style="color: var(--verde); margin-bottom: 10px;">${esc(p.tag || "")}</p><h2 class="h-md">${esc(p.name)}</h2></div>
+          <p class="small">${esc(p.detail)}</p>
+          ${priceHTML(p)}
+          ${optionsHTML(p)}
+          <div class="buy-row">
+            <div class="qty" data-qty><button type="button" data-d="-1" aria-label="Quitar uno">−</button><span class="q">1</span><button type="button" data-d="1" aria-label="Agregar uno">+</button></div>
+            <button class="pill-btn" type="button" data-add-inline>Agregar a la bolsa</button>
+          </div>
+        </div>
+      </section>`;
+  }
+  function viewCafe() {
+    return `<div class="view">
+      <section class="sec-hero"><div>${crumbs(S.cafe)}<h1 class="h-xl">Café</h1><p class="small">${esc(S.cafe.intro)}</p></div><span class="sec-count">2 productos</span></section>
+      ${buyBlock(P["cafe-colombia"], false)}
+      ${buyBlock(P["cold-brew"], true)}
+    </div>`;
+  }
+
+  function viewSection(sec, sub) {
+    const items = PRODUCTOS.filter(p => inSec(p, sec.id, sub));
+    const cols = window.matchMedia("(max-width: 700px)").matches ? 2 : window.matchMedia("(max-width: 960px)").matches ? 3 : 4;
+    const fill = (cols - (items.length % cols)) % cols;
+    return `<div class="view">
+      <section class="sec-hero">
+        <div>${crumbs(sec)}<h1 class="h-xl">${sec.name}</h1><p class="small">${esc(sec.intro)}</p></div>
+        <span class="sec-count">${items.length} ${items.length === 1 ? "producto" : "productos"}</span>
+      </section>
+      ${sec.subs ? `<div class="chips" role="group" aria-label="Filtrar ${sec.name}">
+        <button class="chip" type="button" data-sub="" aria-pressed="${!sub}">Todo</button>
+        ${sec.subs.map(u => `<button class="chip" type="button" data-sub="${esc(u)}" aria-pressed="${u === sub}">${esc(u)}</button>`).join("")}
+      </div>` : ""}
+      <section class="grid">
+        ${items.map((p, i) => `<article class="card" data-open="${p.id}" tabindex="0" role="button" aria-label="Ver ${esc(p.name)}" style="animation-delay:${i * 40}ms">
+          <div class="card-art">${visual(p, false, true)}</div>
+          <h3 class="card-name">${esc(p.name)}</h3>
+          <p class="detail">${esc(p.detail)}</p>
+          <div class="card-foot">${priceHTML(p)}<button class="quick" type="button" data-quick="${p.id}" aria-label="Agregar ${esc(p.name)} a la bolsa">${plus}</button></div>
+        </article>`).join("")}
+        ${'<div class="grid-fill"></div>'.repeat(fill)}
+      </section>
+    </div>`;
+  }
+
+  let currentSub = "";
+  function route() {
+    closeSheet(true); closeCart(true);
+    const h = location.hash.replace("#", "");
+    const view = $("view");
+    if (h === "cafe") { view.innerHTML = viewCafe(); markNav("cafe"); }
+    else if (S[h]) { currentSub = ""; view.innerHTML = viewSection(S[h], ""); markNav(h); }
+    else { view.innerHTML = viewHome(); markNav("inicio"); }
+    if (h !== "boutique-tiles") window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ---------- Opciones ---------- */
+  function optionsHTML(p) {
+    if (!hasOptions(p)) return "";
+    return `<div><p class="opt-label">${esc(p.option)}</p><div class="opts" role="group" aria-label="${esc(p.option)}">
+      ${Object.keys(p.variants).map(v => `<button class="opt" type="button" data-opt="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join("")}
+    </div></div>`;
+  }
+  function wireOptions(root) {
+    root.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+      root.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    }));
+  }
+  function wireQty(q) {
+    q.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      const s = q.querySelector(".q"); s.textContent = Math.max(1, Number(s.textContent) + Number(b.dataset.d));
+    }));
+  }
+  function picked(root, p) {
+    if (!hasOptions(p)) return "";
+    const b = root.querySelector('.opt[aria-pressed="true"]');
+    if (!b) { const o = root.querySelector(".opts"); o.classList.remove("shake"); void o.offsetWidth; o.classList.add("shake"); return null; }
+    return b.dataset.opt;
+  }
+
+  /* ---------- Ficha ---------- */
+  let sheetPid = null;
+  function openSheet(pid) {
+    const p = P[pid]; sheetPid = pid;
+    const sec = S[p.in[0][0]];
+    $("sheet-sec").textContent = sec.name + (p.in[0][1] ? " · " + p.in[0][1] : "");
+    $("sheet-name").textContent = p.name;
+    $("sheet-detail").textContent = p.detail;
+    $("sheet-price").innerHTML = priceHTML(p);
+    $("sheet-art").innerHTML = visual(p, true);
+    $("sheet-opts").innerHTML = optionsHTML(p);
+    wireOptions($("sheet-opts"));
+    $("sheet-qty").querySelector(".q").textContent = "1";
+    $("scrim").hidden = false; requestAnimationFrame(() => $("scrim").classList.add("on"));
+    $("sheet").classList.add("open"); $("sheet").setAttribute("aria-hidden", "false");
+    document.body.classList.add("locked");
+    $("close-sheet").focus();
+  }
+  function closeSheet(instant) {
+    if (!$("sheet").classList.contains("open")) return;
+    $("sheet").classList.remove("open"); $("sheet").setAttribute("aria-hidden", "true");
+    if (!$("cart").classList.contains("open")) hideScrim(instant);
+    document.body.classList.remove("locked");
+  }
+  function hideScrim(instant) {
+    $("scrim").classList.remove("on");
+    if (instant) $("scrim").hidden = true; else setTimeout(() => { if (!$("scrim").classList.contains("on")) $("scrim").hidden = true; }, 300);
+  }
+  wireQty($("sheet-qty"));
+  $("close-sheet").addEventListener("click", () => closeSheet());
+  $("sheet-add").addEventListener("click", () => {
+    const p = P[sheetPid], opt = picked($("sheet-opts"), p);
+    if (opt === null) return;
+    add(p.id, opt, Number($("sheet-qty").querySelector(".q").textContent));
+    closeSheet();
+  });
+
+  /* ---------- Bolsa ---------- */
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem("amalin-bolsa") || "[]"); } catch (e) { cart = []; }
+  if (!Array.isArray(cart)) cart = [];
+  cart = cart.filter(l => P[l.id] && l.opt in P[l.id].variants && l.q > 0);
+  const save = () => { try { localStorage.setItem("amalin-bolsa", JSON.stringify(cart)); } catch (e) {} };
+
+  function add(id, opt, q) {
+    const l = cart.find(x => x.id === id && x.opt === opt);
+    if (l) l.q += q; else cart.push({ id, opt, q });
+    save(); renderCart();
+    const c = $("bag-count"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+    toast(`${P[id].name}${opt ? " · " + opt : ""} en tu bolsa`);
+  }
+
+  function renderCart() {
+    let n = 0, total = 0, priced = true, linked = true;
+    $("cart-list").innerHTML = "";
+    cart.forEach((l, i) => {
+      const p = P[l.id];
+      n += l.q;
+      if (p.price) total += p.price * l.q; else priced = false;
+      if (!p.variants[l.opt]) linked = false;
+      const li = document.createElement("li");
+      li.className = "line";
+      li.innerHTML = `<div class="line-art">${(p.thumb || p.img) ? `<img src="${p.thumb || p.img}" alt="">` : art(p.art)}</div>
+        <div class="line-info"><span class="line-name">${esc(p.name)}</span><span class="line-detail">${l.opt ? esc((p.option || "") + ": " + l.opt) : esc(p.detail)}</span></div>
+        <span class="line-price">${p.price ? fmt(p.price * l.q) : "Por confirmar"}</span>
+        <div class="qty sm"><button type="button" data-d="-1" aria-label="Quitar uno">−</button><span class="q">${l.q}</span><button type="button" data-d="1" aria-label="Agregar uno">+</button></div>`;
+      li.querySelectorAll(".qty button").forEach(b => b.addEventListener("click", () => {
+        l.q += Number(b.dataset.d);
+        if (l.q <= 0) cart.splice(i, 1);
+        save(); renderCart();
+      }));
+      $("cart-list").appendChild(li);
+    });
+    $("bag-count").textContent = n;
+    const empty = cart.length === 0;
+    $("cart-empty").hidden = !empty;
+    $("cart-list").hidden = empty;
+    $("cart-foot").hidden = empty;
+    $("cart-total").textContent = priced ? fmt(total) : "Por confirmar";
+    const ready = SHOPIFY_DOMAIN && !empty && linked;
+    const pay = $("checkout");
+    if (ready) {
+      pay.href = "https://" + SHOPIFY_DOMAIN + "/cart/" + cart.map(l => P[l.id].variants[l.opt] + ":" + l.q).join(",");
+      pay.classList.remove("off"); pay.removeAttribute("aria-disabled");
+    } else {
+      pay.removeAttribute("href"); pay.classList.add("off"); pay.setAttribute("aria-disabled", "true");
+    }
+    $("checkout-note").hidden = !(!empty && !ready);
+  }
+
+  function openCart() {
+    closeSheet(true);
+    $("scrim").hidden = false; requestAnimationFrame(() => $("scrim").classList.add("on"));
+    $("cart").classList.add("open"); $("cart").setAttribute("aria-hidden", "false");
+    document.body.classList.add("locked");
+    $("close-cart").focus();
+    hideToast();
+  }
+  function closeCart(instant) {
+    if (!$("cart").classList.contains("open")) return;
+    $("cart").classList.remove("open"); $("cart").setAttribute("aria-hidden", "true");
+    hideScrim(instant);
+    document.body.classList.remove("locked");
+  }
+  $("open-cart").addEventListener("click", openCart);
+  $("close-cart").addEventListener("click", () => closeCart());
+  $("empty-go").addEventListener("click", () => closeCart());
+  $("scrim").addEventListener("click", () => { closeSheet(); closeCart(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); closeCart(); } });
+
+  /* ---------- Aviso ---------- */
+  let tt;
+  function toast(msg) {
+    $("toast-msg").textContent = msg;
+    $("toast").classList.add("on");
+    clearTimeout(tt); tt = setTimeout(hideToast, 3200);
+  }
+  function hideToast() { $("toast").classList.remove("on"); }
+  $("toast-go").addEventListener("click", openCart);
+
+  /* ---------- Delegación en la vista ---------- */
+  $("view").addEventListener("click", e => {
+    const quick = e.target.closest("[data-quick]");
+    if (quick) {
+      e.stopPropagation();
+      const p = P[quick.dataset.quick];
+      if (hasOptions(p)) openSheet(p.id); else add(p.id, "", 1);
+      return;
+    }
+    const card = e.target.closest("[data-open]");
+    if (card) { openSheet(card.dataset.open); return; }
+    const chip = e.target.closest("[data-sub]");
+    if (chip) {
+      const sec = S[location.hash.replace("#", "")];
+      currentSub = chip.dataset.sub;
+      $("view").innerHTML = viewSection(sec, currentSub);
+      const c = $("view").querySelector(`.chip[data-sub="${CSS.escape(currentSub)}"]`);
+      if (c) c.focus({ preventScroll: true });
+      return;
+    }
+    const sc = e.target.closest("[data-scroll]");
+    if (sc) { e.preventDefault(); $("boutique-tiles").scrollIntoView({ behavior: "smooth" }); return; }
+    const addIn = e.target.closest("[data-add-inline]");
+    if (addIn) {
+      const box = addIn.closest("[data-pid]"), p = P[box.dataset.pid], opt = picked(box, p);
+      if (opt === null) return;
+      add(p.id, opt, Number(box.querySelector("[data-qty] .q").textContent));
+    }
+  });
+  $("view").addEventListener("keydown", e => {
+    const card = e.target.closest("[data-open]");
+    if (card && e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSheet(card.dataset.open); }
+  });
+  const obs = new MutationObserver(() => {
+    $("view").querySelectorAll("[data-pid]").forEach(box => {
+      if (!box.dataset.wired) { box.dataset.wired = "1"; wireOptions(box); wireQty(box.querySelector("[data-qty]")); }
+    });
+  });
+  obs.observe($("view"), { childList: true });
+
+  route();
+  renderCart();
+})();
+</script>
+</body></html>
